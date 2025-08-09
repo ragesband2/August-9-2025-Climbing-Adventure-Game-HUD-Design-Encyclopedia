@@ -1,0 +1,2598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Climbing Adventure Game & HUD Design Encyclopedia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            margin: 0 5px;
+            border-radius: 5px 5px 0 0;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .tab:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .tab.active {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .content {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 600px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Game Styles */
+        #gameCanvas {
+            background: linear-gradient(to bottom, #87CEEB, #1E90FF);
+            border: 2px solid #fff;
+            border-radius: 10px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .game-controls {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            margin: 0 10px;
+        }
+
+        .info-label {
+            margin-right: 5px;
+            font-weight: bold;
+        }
+
+        .level-selector {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .level-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            margin: 0 2px;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .level-btn:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .level-btn.current {
+            background: rgba(255, 215, 0, 0.6);
+        }
+
+        .level-btn.completed {
+            background: rgba(0, 255, 0, 0.4);
+        }
+
+        .game-btn {
+            background: #4CAF50;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            margin: 0 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+
+        .game-btn:hover {
+            background: #45a049;
+        }
+
+        .game-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+        }
+
+        /* Encyclopedia Styles */
+        .encyclopedia-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .hud-element {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            transition: transform 0.3s, background 0.3s;
+        }
+
+        .hud-element:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .hud-element h3 {
+            margin-bottom: 10px;
+            color: #FFD700;
+        }
+
+        .hud-element p {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .hud-preview {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+            padding: 10px;
+            margin-top: 10px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .category {
+            margin-bottom: 30px;
+        }
+
+        .category h2 {
+            margin-bottom: 15px;
+            color: #FFD700;
+            border-bottom: 2px solid #FFD700;
+            padding-bottom: 5px;
+        }
+
+        /* Sound Controls */
+        .sound-controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 10px;
+            z-index: 1000;
+        }
+
+        .sound-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            margin: 0 5px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: #333;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .close-modal {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        /* HUD Previews */
+        .health-bar {
+            width: 200px;
+            height: 20px;
+            background: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .health-fill {
+            height: 100%;
+            width: 75%;
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+            border-radius: 10px;
+        }
+
+        .shield-bar {
+            width: 200px;
+            height: 20px;
+            background: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .shield-fill {
+            height: 100%;
+            width: 50%;
+            background: linear-gradient(to right, #3498db, #2980b9);
+            border-radius: 10px;
+        }
+
+        .stamina-bar {
+            width: 200px;
+            height: 20px;
+            background: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .stamina-fill {
+            height: 100%;
+            width: 90%;
+            background: linear-gradient(to right, #2ecc71, #27ae60);
+            border-radius: 10px;
+        }
+
+        .mana-bar {
+            width: 200px;
+            height: 20px;
+            background: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .mana-fill {
+            height: 100%;
+            width: 60%;
+            background: linear-gradient(to right, #9b59b6, #8e44ad);
+            border-radius: 10px;
+        }
+
+        .xp-bar {
+            width: 200px;
+            height: 20px;
+            background: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .xp-fill {
+            height: 100%;
+            width: 35%;
+            background: linear-gradient(to right, #f1c40f, #f39c12);
+            border-radius: 10px;
+        }
+
+        .ammo-counter {
+            display: flex;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        .ammo-icon {
+            width: 30px;
+            height: 30px;
+            background: #e74c3c;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        .minimap {
+            width: 150px;
+            height: 150px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #fff;
+            border-radius: 5px;
+            position: relative;
+        }
+
+        .minimap-player {
+            width: 10px;
+            height: 10px;
+            background: #e74c3c;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .compass {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #fff;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .compass-needle {
+            width: 4px;
+            height: 60px;
+            background: linear-gradient(to top, #e74c3c 50%, #fff 50%);
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .inventory-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #fff;
+            border-radius: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+        }
+
+        .vehicle-health {
+            width: 200px;
+            height: 20px;
+            background: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .vehicle-health-fill {
+            height: 100%;
+            width: 80%;
+            background: linear-gradient(to right, #e67e22, #d35400);
+            border-radius: 10px;
+        }
+
+        .interaction-prompt {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px 15px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+
+        .score-display {
+            font-size: 24px;
+            font-weight: bold;
+            color: #f1c40f;
+        }
+
+        .notification-feed {
+            width: 300px;
+            height: 150px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 5px;
+            padding: 10px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            padding: 5px;
+            margin-bottom: 5px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .diegetic-ui {
+            width: 200px;
+            height: 100px;
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+            border-radius: 5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .diegetic-ui::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 255, 0, 0.1),
+                rgba(0, 255, 0, 0.1) 2px,
+                transparent 2px,
+                transparent 4px
+            );
+        }
+
+        .dynamic-hud {
+            width: 200px;
+            height: 100px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dynamic-hud-element {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #3498db;
+            border-radius: 50%;
+            animation: moveAround 5s infinite alternate;
+        }
+
+        @keyframes moveAround {
+            0% { top: 10px; left: 10px; }
+            25% { top: 10px; left: 170px; }
+            50% { top: 70px; left: 170px; }
+            75% { top: 70px; left: 10px; }
+            100% { top: 10px; left: 10px; }
+        }
+
+        .accessibility-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .accessibility-option {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 8px 12px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+        }
+
+        .accessibility-option input {
+            margin-right: 8px;
+        }
+
+        .customizable-hud {
+            width: 200px;
+            height: 100px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 5px;
+            position: relative;
+            padding: 10px;
+        }
+
+        .hud-element-item {
+            position: absolute;
+            padding: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            cursor: move;
+        }
+
+        .hud-opacity-control {
+            width: 200px;
+            height: 100px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 5px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .opacity-slider {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .opacity-preview {
+            width: 100%;
+            height: 20px;
+            background: #3498db;
+            border-radius: 3px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Climbing Adventure Game & HUD Design Encyclopedia</h1>
+            <p>Experience 100 levels of climbing excitement and explore 100 essential game UI elements</p>
+        </header>
+
+        <div class="tabs">
+            <div class="tab active" data-tab="game">Climbing Game</div>
+            <div class="tab" data-tab="encyclopedia">HUD Design Encyclopedia</div>
+        </div>
+
+        <div class="content">
+            <div class="tab-content active" id="game">
+                <div class="game-info">
+                    <div class="info-item">
+                        <span class="info-label">Level:</span>
+                        <span id="currentLevel">1</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Score:</span>
+                        <span id="score">0</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Lives:</span>
+                        <span id="lives">3</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Time:</span>
+                        <span id="timer">0</span>
+                    </div>
+                </div>
+
+                <div class="level-selector" id="levelSelector">
+                    <!-- Level buttons will be generated here -->
+                </div>
+
+                <canvas id="gameCanvas" width="800" height="400"></canvas>
+
+                <div class="game-controls">
+                    <button class="game-btn" id="startBtn">Start Game</button>
+                    <button class="game-btn" id="pauseBtn" disabled>Pause</button>
+                    <button class="game-btn" id="resetBtn">Reset Level</button>
+                    <button class="game-btn" id="soundToggleBtn">Sound: ON</button>
+                </div>
+
+                <div style="text-align: center; margin-top: 15px;">
+                    <p>Use ARROW KEYS or WASD to move. Climb to the top to complete each level!</p>
+                </div>
+            </div>
+
+            <div class="tab-content" id="encyclopedia">
+                <h2>HUD Design Encyclopedia: 100 Essential Game UI Elements</h2>
+                <p>Explore the building blocks of immersive game UI design with this comprehensive collection of heads-up display elements.</p>
+
+                <div class="category">
+                    <h2>Core Player Status</h2>
+                    <div class="encyclopedia-grid">
+                        <div class="hud-element">
+                            <h3>1. Health Bar</h3>
+                            <p>A visual representation of the player's current health, typically displayed as a horizontal or vertical bar that decreases as the player takes damage.</p>
+                            <div class="hud-preview">
+                                <div class="health-bar">
+                                    <div class="health-fill"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>2. Health Number</h3>
+                            <p>A numerical display showing the player's exact health value, often used alongside or instead of a health bar for precise information.</p>
+                            <div class="hud-preview">
+                                <div style="font-size: 24px; color: #e74c3c;">75 / 100</div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>3. Shield Bar</h3>
+                            <p>Visual representation of the player's shield or armor status, which typically absorbs damage before health is affected.</p>
+                            <div class="hud-preview">
+                                <div class="shield-bar">
+                                    <div class="shield-fill"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>4. Shield Number</h3>
+                            <p>Numerical display showing the player's exact shield or armor value, providing precise information about defensive capabilities.</p>
+                            <div class="hud-preview">
+                                <div style="font-size: 24px; color: #3498db;">50 / 100</div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>5. Stamina Bar</h3>
+                            <p>Visual representation of the player's stamina or energy, which depletes with physical actions like running, jumping, or climbing.</p>
+                            <div class="hud-preview">
+                                <div class="stamina-bar">
+                                    <div class="stamina-fill"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>6. Stamina Number</h3>
+                            <p>Numerical display showing the player's exact stamina value, allowing for precise tracking of energy reserves.</p>
+                            <div class="hud-preview">
+                                <div style="font-size: 24px; color: #2ecc71;">90 / 100</div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>7. Mana Bar</h3>
+                            <p>Visual representation of the player's magical energy or mana, used for casting spells or special abilities in fantasy games.</p>
+                            <div class="hud-preview">
+                                <div class="mana-bar">
+                                    <div class="mana-fill"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>8. Mana Number</h3>
+                            <p>Numerical display showing the player's exact mana value, providing precise information about magical energy reserves.</p>
+                            <div class="hud-preview">
+                                <div style="font-size: 24px; color: #9b59b6;">60 / 100</div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>9. Oxygen Bar</h3>
+                            <p>Visual representation of the player's oxygen level, typically used in underwater or space environments where breathing is limited.</p>
+                            <div class="hud-preview">
+                                <div class="stamina-bar" style="background: linear-gradient(to right, #3498db, #2980b9);">
+                                    <div class="stamina-fill" style="width: 40%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>10. Oxygen Number</h3>
+                            <p>Numerical display showing the player's exact oxygen level, providing precise information about remaining breathing time.</p>
+                            <div class="hud-preview">
+                                <div style="font-size: 24px; color: #3498db;">40 / 100</div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>11. Hunger Meter</h3>
+                            <p>Visual representation of the player's hunger level, commonly used in survival games to indicate the need for food.</p>
+                            <div class="hud-preview">
+                                <div style="display: flex;">
+                                    <div style="width: 20px; height: 20px; background: #e67e22; margin-right: 2px; border-radius: 2px;"></div>
+                                    <div style="width: 20px; height: 20px; background: #e67e22; margin-right: 2px; border-radius: 2px;"></div>
+                                    <div style="width: 20px; height: 20px; background: #e67e22; margin-right: 2px; border-radius: 2px;"></div>
+                                    <div style="width: 20px; height: 20px; background: #333; margin-right: 2px; border-radius: 2px;"></div>
+                                    <div style="width: 20px; height: 20px; background: #333; margin-right: 2px; border-radius: 2px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>12. Thirst Meter</h3>
+                            <p>Visual representation of the player's thirst level, used in survival games to indicate the need for water or hydration.</p>
+                            <div class="hud-preview">
+                                <div style="display: flex;">
+                                    <div style="width: 20px; height: 20px; background: #3498db; margin-right: 2px; border-radius: 2px;"></div>
+                                    <div style="width: 20px; height: 20px; background: #3498db; margin-right: 2px; border-radius: 2px;"></div>
+                                    <div style="width: 20px; height: 20px; background: #333; margin-right: 2px; border-radius: 2px;"></div>
+                                    <div style="width: 20px; height: 20px; background: #333; margin-right: 2px; border-radius: 2px;"></div>
+                                    <div style="width: 20px; height: 20px; background: #333; margin-right: 2px; border-radius: 2px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>13. Temperature</h3>
+                            <p>Visual representation of the player's body temperature or environmental temperature, important in survival games with extreme climates.</p>
+                            <div class="hud-preview">
+                                <div style="display: flex; align-items: center;">
+                                    <div style="width: 100px; height: 10px; background: linear-gradient(to right, #3498db, #2ecc71, #f1c40f, #e67e22, #e74c3c); border-radius: 5px; position: relative;">
+                                        <div style="position: absolute; width: 4px; height: 16px; background: #fff; top: -3px; left: 70%; border-radius: 2px;"></div>
+                                    </div>
+                                    <span style="margin-left: 10px;">28°C</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>14. Radiation Meter</h3>
+                            <p>Visual representation of radiation exposure levels, commonly used in post-apocalyptic or sci-fi games.</p>
+                            <div class="hud-preview">
+                                <div style="display: flex; align-items: center;">
+                                    <div style="width: 100px; height: 10px; background: #333; border-radius: 5px; position: relative;">
+                                        <div style="width: 30%; height: 100%; background: #9b59b6; border-radius: 5px;"></div>
+                                    </div>
+                                    <span style="margin-left: 10px; color: #9b59b6;">30%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>15. Status Effects</h3>
+                            <p>Visual indicators showing active status effects on the player, such as poison, regeneration, or buffs.</p>
+                            <div class="hud-preview">
+                                <div style="display: flex;">
+                                    <div style="width: 30px; height: 30px; background: #2ecc71; border-radius: 50%; margin-right: 5px; display: flex; justify-content: center; align-items: center; font-size: 16px;">+</div>
+                                    <div style="width: 30px; height: 30px; background: #e74c3c; border-radius: 50%; margin-right: 5px; display: flex; justify-content: center; align-items: center; font-size: 16px;">☣</div>
+                                    <div style="width: 30px; height: 30px; background: #3498db; border-radius: 50%; margin-right: 5px; display: flex; justify-content: center; align-items: center; font-size: 16px;">⚡</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>16. Effect Timers</h3>
+                            <p>Numerical or visual countdowns showing the remaining duration of active status effects or temporary bonuses.</p>
+                            <div class="hud-preview">
+                                <div style="display: flex;">
+                                    <div style="width: 40px; height: 40px; background: #2ecc71; border-radius: 50%; margin-right: 5px; display: flex; justify-content: center; align-items: center; flex-direction: column;">
+                                        <div style="font-size: 12px;">+</div>
+                                        <div style="font-size: 10px;">0:45</div>
+                                    </div>
+                                    <div style="width: 40px; height: 40px; background: #e74c3c; border-radius: 50%; margin-right: 5px; display: flex; justify-content: center; align-items: center; flex-direction: column;">
+                                        <div style="font-size: 12px;">☣</div>
+                                        <div style="font-size: 10px;">1:20</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>17. XP Bar</h3>
+                            <p>Visual representation of experience points gained toward the next level, commonly used in RPGs and progression systems.</p>
+                            <div class="hud-preview">
+                                <div class="xp-bar">
+                                    <div class="xp-fill"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>18. XP Number</h3>
+                            <p>Numerical display showing the player's exact experience points and the amount needed for the next level.</p>
+                            <div class="hud-preview">
+                                <div style="font-size: 18px; color: #f1c40f;">350 / 1000 XP</div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>19. Level Indicator</h3>
+                            <p>Visual or numerical display showing the player's current level in RPGs or progression-based games.</p>
+                            <div class="hud-preview">
+                                <div style="font-size: 24px; color: #f1c40f; font-weight: bold;">LVL 12</div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>20. Currency Display</h3>
+                            <p>Visual representation of the player's available currency or resources, such as gold, credits, or materials.</p>
+                            <div class="hud-preview">
+                                <div style="display: flex; align-items: center;">
+                                    <div style="width: 30px; height: 30px; background: #f1c40f; border-radius: 50%; margin-right: 10px; display: flex; justify-content: center; align-items: center; font-size: 16px;">$</div>
+                                    <div style="font-size: 24px; color: #f1c40f;">1,250</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="category">
+                    <h2>Combat & Action</h2>
+                    <div class="encyclopedia-grid">
+                        <div class="hud-element">
+                            <h3>21. Ammo Counter</h3>
+                            <p>Visual display showing the amount of ammunition currently loaded in the player's weapon.</p>
+                            <div class="hud-preview">
+                                <div class="ammo-counter">
+                                    <div class="ammo-icon"></div>
+                                    <div style="font-size: 24px;">30</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>22. Ammo Reserve</h3>
+                            <p>Visual display showing the total amount of ammunition the player has in reserve, not including what's currently loaded.</p>
+                            <div class="hud-preview">
+                                <div style="font-size: 20px;">30 / 120</div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>23. Weapon Icon</h3>
+                            <p>Visual representation of the player's currently equipped weapon, helping players quickly identify their active armament.</p>
+                            <div class="hud-preview">
+                                <div style="width: 60px; height: 60px; background: #333; border: 2px solid #fff; border-radius: 5px; display: flex; justify-content: center; align-items: center; font-size: 30px;">🔫</div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>24. Weapon Name</h3>
+                            <p>Text display showing the name of the player's currently equipped weapon.</p>
+                            <div class="hud-preview">
+                                <div style="font-size: 18px; font-weight: bold;">Assault Rifle MK-7</div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>25. Fire Mode</h3>
+                            <p>Visual indicator showing the current firing mode of the weapon, such as single-shot, burst, or automatic.</p>
+                            <div class="hud-preview">
+                                <div style="padding: 5px 10px; background: rgba(0, 0, 0, 0.7); border-radius: 3px;">AUTO</div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>26. Reload Indicator</h3>
+                            <p>Visual progress bar or timer showing the status of weapon reloading, helping players track when they can fire again.</p>
+                            <div class="hud-preview">
+                                <div style="width: 200px; height: 20px; background: #333; border-radius: 10px; overflow: hidden; position: relative;">
+                                    <div style="height: 100%; width: 40%; background: #e74c3c; border-radius: 10px;"></div>
+                                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; font-size: 12px;">RELOADING...</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>27. Ability Icons</h3>
+                            <p>Visual representations of the player's special abilities or powers, often arranged in a quick-access bar or wheel.</p>
+                            <div class="hud-preview">
+                                <div style="display: flex;">
+                                    <div style="width: 40px; height: 40px; background: rgba(0, 0, 0, 0.7); border: 2px solid #3498db; border-radius: 5px; margin-right: 5px; display: flex; justify-content: center; align-items: center; font-size: 20px;">🛡</div>
+                                    <div style="width: 40px; height: 40px; background: rgba(0, 0, 0, 0.7); border: 2px solid #e74c3c; border-radius: 5px; margin-right: 5px; display: flex; justify-content: center; align-items: center; font-size: 20px;">⚔</div>
+                                    <div style="width: 40px; height: 40px; background: rgba(0, 0, 0, 0.7); border: 2px solid #2ecc71; border-radius: 5px; margin-right: 5px; display: flex; justify-content: center; align-items: center; font-size: 20px;">✦</div>
+                                    <div style="width: 40px; height: 40px; background: rgba(0, 0, 0, 0.7); border: 2px solid #9b59b6; border-radius: 5px; display: flex; justify-content: center; align-items: center; font-size: 20px;">🌀</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>28. Cooldown Timers</h3>
+                            <p>Visual countdowns showing the remaining time before abilities or items can be used again.</p>
+                            <div class="hud-preview">
+                                <div style="display: flex;">
+                                    <div style="width: 40px; height: 40px; background: rgba(0, 0, 0, 0.7); border: 2px solid #3498db; border-radius: 5px; margin-right: 5px; display: flex; justify-content: center; align-items: center; font-size: 20px; position: relative;">
+                                        🛡
+                                        <div style="position: absolute; bottom: 0; right: 0; background: #e74c3c; color: white; font-size: 10px; width: 16px; height: 16px; border-radius: 50%; display: flex; justify-content: center; align-items: center;">3</div>
+                                    </div>
+                                    <div style="width: 40px; height: 40px; background: rgba(0, 0, 0, 0.7); border: 2px solid #e74c3c; border-radius: 5px; margin-right: 5px; display: flex; justify-content: center; align-items: center; font-size: 20px;">⚔</div>
+                                    <div style="width: 40px; height: 40px; background: rgba(0, 0, 0, 0.7); border: 2px solid #2ecc71; border-radius: 5px; margin-right: 5px; display: flex; justify-content: center; align-items: center; font-size: 20px; position: relative;">
+                                        ✦
+                                        <div style="position: absolute; bottom: 0; right: 0; background: #e74c3c; color: white; font-size: 10px; width: 16px; height: 16px; border-radius: 50%; display: flex; justify-content: center; align-items: center;">7</div>
+                                    </div>
+                                    <div style="width: 40px; height: 40px; background: rgba(0, 0, 0, 0.7); border: 2px solid #9b59b6; border-radius: 5px; display: flex; justify-content: center; align-items: center; font-size: 20px;">🌀</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>29. Grenade Count</h3>
+                            <p>Visual display showing the number of grenades or throwable items the player currently has available.</p>
+                            <div class="hud-preview">
+                                <div style="display: flex; align-items: center;">
+                                    <div style="font-size: 24px; margin-right: 10px;">💣</div>
+                                    <div style="font-size: 24px;">x3</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>30. Melee Indicator</h3>
+                            <p>Visual display showing the status of melee attacks, including charge meters or combo counters.</p>
+                            <div class="hud-preview">
+                                <div style="width: 150px; height: 30px; background: #333; border-radius: 15px; overflow: hidden; position: relative;">
+                                    <div style="height: 100%; width: 60%; background: #e74c3c; border-radius: 15px;"></div>
+                                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; font-size: 14px;">MELEE CHARGE</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>31. Combo Counter</h3>
+                            <p>Visual display showing the number of consecutive successful attacks or actions, often increasing damage or rewards.</p>
+                            <div class="hud-preview">
+                                <div style="font-size: 36px; color: #f1c40f; font-weight: bold; text-shadow: 0 0 10px rgba(241, 196, 15, 0.7);">7x</div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>32. Critical Hit</h3>
+                            <p>Visual indicator that appears when the player lands a critical hit, often with special effects or animations.</p>
+                            <div class="hud-preview">
+                                <div style="font-size: 24px; color: #e74c3c; font-weight: bold; animation: pulse 1s infinite;">CRITICAL!</div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>33. Hit Marker</h3>
+                            <p>Visual feedback that appears when the player successfully hits a target, confirming successful attacks.</p>
+                            <div class="hud-preview">
+                                <div style="width: 30px; height: 30px; position: relative;">
+                                    <div style="position: absolute; top: 50%; left: 0; width: 100%; height: 2px; background: #fff; transform: translateY(-50%);"></div>
+                                    <div style="position: absolute; left: 50%; top: 0; height: 100%; width: 2px; background: #fff; transform: translateX(-50%);"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>34. Damage Numbers</h3>
+                            <p>Floating numbers that appear when dealing damage, showing the exact amount of damage inflicted.</p>
+                            <div class="hud-preview">
+                                <div style="position: relative; height: 100px;">
+                                    <div style="position: absolute; top: 20px; left: 50%; transform: translateX(-50%); font-size: 24px; color: #e74c3c; font-weight: bold;">-42</div>
+                                    <div style="position: absolute; top: 50px; left: 40%; transform: translateX(-50%); font-size: 20px; color: #f1c40f; font-weight: bold;">-128</div>
+                                    <div style="position: absolute; top: 70px; left: 60%; transform: translateX(-50%); font-size: 18px; color: #e74c3c; font-weight: bold;">-25</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>35. Lock-On Indicator</h3>
+                            <p>Visual display showing when the player has successfully locked onto a target, often with a reticle or highlight.</p>
+                            <div class="hud-preview">
+                                <div style="width: 60px; height: 60px; border: 2px solid #e74c3c; border-radius: 50%; position: relative;">
+                                    <div style="position: absolute; top: -5px; left: 50%; transform: translateX(-50%); width: 10px; height: 10px; background: #e74c3c;"></div>
+                                    <div style="position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%); width: 10px; height: 10px; background: #e74c3c;"></div>
+                                    <div style="position: absolute; left: -5px; top: 50%; transform: translateY(-50%); width: 10px; height: 10px; background: #e74c3c;"></div>
+                                    <div style="position: absolute; right: -5px; top: 50%; transform: translateY(-50%); width: 10px; height: 10px; background: #e74c3c;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>36. ADS Indicator</h3>
+                            <p>Visual display showing when the player is aiming down sights (ADS), often with a zoomed view or altered reticle.</p>
+                            <div class="hud-preview">
+                                <div style="width: 60px; height: 60px; border: 2px solid #fff; border-radius: 50%; position: relative;">
+                                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 4px; height: 4px; background: #fff; border-radius: 50%;"></div>
+                                    <div style="position: absolute; top: 50%; left: 0; width: 100%; height: 1px; background: rgba(255, 255, 255, 0.5); transform: translateY(-50%);"></div>
+                                    <div style="position: absolute; left: 50%; top: 0; height: 100%; width: 1px; background: rgba(255, 255, 255, 0.5); transform: translateX(-50%);"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>37. Recoil Indicator</h3>
+                            <p>Visual display showing weapon recoil or spread, helping players understand accuracy and control.</p>
+                            <div class="hud-preview">
+                                <div style="width: 60px; height: 60px; position: relative;">
+                                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 4px; height: 4px; background: #fff; border-radius: 50%;"></div>
+                                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 30px; height: 30px; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 50%;"></div>
+                                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 50px; height: 50px; border: 1px dashed rgba(255, 255, 255, 0.3); border-radius: 50%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>38. Spread Indicator</h3>
+                            <p>Visual display showing bullet spread or weapon accuracy, often represented as a crosshair with expanding elements.</p>
+                            <div class="hud-preview">
+                                <div style="width: 60px; height: 60px; position: relative;">
+                                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 4px; height: 4px; background: #fff; border-radius: 50%;"></div>
+                                    <div style="position: absolute; top: 50%; left: 20%; width: 60%; height: 1px; background: rgba(255, 255, 255, 0.7); transform: translateY(-50%);"></div>
+                                    <div style="position: absolute; left: 50%; top: 20%; height: 60%; width: 1px; background: rgba(255, 255, 255, 0.7); transform: translateX(-50%);"></div>
+                                    <div style="position: absolute; top: 30%; left: 30%; width: 40%; height: 40%; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 50%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="category">
+                    <h2>Navigation & Objectives</h2>
+                    <div class="encyclopedia-grid">
+                        <div class="hud-element">
+                            <h3>39. Minimap</h3>
+                            <p>A small map display showing the player's immediate surroundings, including terrain, enemies, and objectives.</p>
+                            <div class="hud-preview">
+                                <div class="minimap">
+                                    <div class="minimap-player"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>40. Compass</h3>
+                            <p>A directional indicator showing the player's current orientation and the direction of objectives or points of interest.</p>
+                            <div class="hud-preview">
+                                <div class="compass">
+                                    <div class="compass-needle"></div>
+                                    <div style="position: absolute; top: 5px; font-weight: bold;">N</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>41. Objective Marker</h3>
+                            <p>Visual indicator showing the location or direction of current objectives, often with distance information.</p>
+                            <div class="hud-preview">
+                                <div style="position: relative; width: 100px; height: 100px;">
+                                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 20px; height: 20px; background: #f1c40f; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 12px;">!</div>
+                                    <div style="position: absolute; top: 20px; left: 50%; transform: translateX(-50%); font-size: 12px;">125m</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>42. Objective Text</h3>
+                            <p>Textual description of current objectives or goals, providing context for what the player needs to accomplish.</p>
+                            <div class="hud-preview">
+                                <div style="background: rgba(0, 0, 0, 0.7); padding: 10px; border-radius: 5px; max-width: 200px;">
+                                    <div style="font-weight: bold; margin-bottom: 5px;">Current Objective:</div>
+                                    <div>Reach the summit of Mount Everest</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>43. Waypoint Marker</h3>
+                            <p>Custom markers placed by the player or game to indicate points of interest or navigation targets.</p>
+                            <div class="hud-preview">
+                                <div style="position: relative; width: 100px; height: 100px;">
+                                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 20px; height: 20px; background: #3498db; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 12px; color: #fff;">📍</div>
+                                    <div style="position: absolute; top: 20px; left: 50%; transform: translateX(-50%); font-size: 12px;">Camp</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>44. Quest Log</h3>
+                            <p>A comprehensive list of active, completed, and available quests or missions for the player to track.</p>
+                            <div class="hud-preview">
+                                <div style="background: rgba(0, 0, 0, 0.7); padding: 10px; border-radius: 5px; max-width: 200px;">
+                                    <div style="font-weight: bold; margin-bottom: 5px;">Quest Log:</div>
+                                    <div style="font-size: 12px; margin-bottom: 3px;">• The Lost Artifact [Active]</div>
+                                    <div style="font-size: 12px; margin-bottom: 3px;">• Village Rescue [Active]</div>
+                                    <div style="font-size: 12px; margin-bottom: 3px;">• Goblin Problem [Completed]</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>45. Sub-Objectives</h3>
+                            <p>Secondary tasks or goals that support the main objective, often providing additional rewards or context.</p>
+                            <div class="hud-preview">
+                                <div style="background: rgba(0, 0, 0, 0.7); padding: 10px; border-radius: 5px; max-width: 200px;">
+                                    <div style="font-weight: bold; margin-bottom: 5px;">Sub-Objectives:</div>
+                                    <div style="font-size: 12px; margin-bottom: 3px;">☑ Collect climbing gear</div>
+                                    <div style="font-size: 12px; margin-bottom: 3px;">☐ Find guide</div>
+                                    <div style="font-size: 12px; margin-bottom: 3px;">☐ Reach base camp</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>46. Distance to Goal</h3>
+                            <p>Numerical display showing the remaining distance to the current objective or destination.</p>
+                            <div class="hud-preview">
+                                <div style="font-size: 24px; font-weight: bold;">1,250m</div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>47. Map Ping System</h3>
+                            <p>Interactive system allowing players to mark locations on the map for themselves or teammates to see.</p>
+                            <div class="hud-preview">
+                                <div style="width: 150px; height: 150px; background: rgba(0, 0, 0, 0.7); border: 2px solid #fff; border-radius: 5px; position: relative;">
+                                    <div style="position: absolute; top: 30%; left: 40%; width: 10px; height: 10px; background: #e74c3c; border-radius: 50%;"></div>
+                                    <div style="position: absolute; top: 60%; left: 70%; width: 10px; height: 10px; background: #3498db; border-radius: 50%;"></div>
+                                    <div style="position: absolute; top: 20%; left: 20%; width: 10px; height: 10px; background: #2ecc71; border-radius: 50%;"></div>
+                                    <div style="position: absolute; bottom: 5px; left: 5px; font-size: 10px;">Enemy • Resource • Objective</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>48. Location Name</h3>
+                            <p>Text display showing the name of the player's current location or area within the game world.</p>
+                            <div class="hud-preview">
+                                <div style="font-size: 18px; font-weight: bold; text-align: center;">Mount Everest Base Camp</div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>49. Pathfinding</h3>
+                            <p>Visual guidance system showing the optimal route to the current objective, often with a highlighted path.</p>
+                            <div class="hud-preview">
+                                <div style="width: 150px; height: 150px; background: rgba(0, 0, 0, 0.7); border: 2px solid #fff; border-radius: 5px; position: relative;">
+                                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden;">
+                                        <svg width="100%" height="100%">
+                                            <path d="M20,130 Q50,100 80,70 T130,20" stroke="#f1c40f" stroke-width="3" fill="none" stroke-dasharray="5,5" />
+                                        </svg>
+                                    </div>
+                                    <div style="position: absolute; top: 130px; left: 20px; width: 10px; height: 10px; background: #e74c3c; border-radius: 50%;"></div>
+                                    <div style="position: absolute; top: 20px; left: 130px; width: 10px; height: 10px; background: #f1c40f; border-radius: 50%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="category">
+                    <h2>Character & Inventory</h2>
+                    <div class="encyclopedia-grid">
+                        <div class="hud-element">
+                            <h3>50. Inventory Icon</h3>
+                            <p>Visual representation of the player's inventory, typically accessed to view, manage, and use items.</p>
+                            <div class="hud-preview">
+                                <div class="inventory-icon">🎒</div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>51. Quick Slots</h3>
+                            <p>Accessible slots for frequently used items, weapons, or abilities, allowing quick selection without opening menus.</p>
+                            <div class="hud-preview">
+                                <div style="display: flex;">
+                                    <div style="width: 40px; height: 40px; background: rgba(0, 0, 0, 0.7); border: 2px solid #fff; border-radius: 5px; margin-right: 5px; display: flex; justify-content: center; align-items: center; font-size: 20px;">1</div>
+                                    <div style="width: 40px; height: 40px; background: rgba(0, 0, 0, 0.7); border: 2px solid #fff; border-radius: 5px; margin-right: 5px; display: flex; justify-content: center; align-items: center; font-size: 20px;">2</div>
+                                    <div style="width: 40px; height: 40px; background: rgba(0, 0, 0, 0.7); border: 2px solid #fff; border-radius: 5px; margin-right: 5px; display: flex; justify-content: center; align-items: center; font-size: 20px;">3</div>
+                                    <div style="width: 40px; height: 40px; background: rgba(0, 0, 0, 0.7); border: 2px solid #fff; border-radius: 5px; display: flex; justify-content: center; align-items: center; font-size: 20px;">4</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>52. Slot Highlight</h3>
+                            <p>Visual indication of the currently selected quick slot or inventory item, often with a border or glow effect.</p>
+                            <div class="hud-preview">
+                                <div style="display: flex;">
+                                    <div style="width: 40px; height: 40px; background: rgba(0, 0, 0, 0.7); border: 2px solid #fff; border-radius: 5px; margin-right: 5px; display: flex; justify-content: center; align-items: center; font-size: 20px;">1</div>
+                                    <div style="width: 40px; height: 40px; background: rgba(0, 0, 0, 0.7); border: 3px solid #f1c40f; border-radius: 5px; margin-right: 5px; display: flex; justify-content: center; align-items: center; font-size: 20px; box-shadow: 0 0 10px rgba(241, 196, 15, 0.7);">2</div>
+                                    <div style="width: 40px; height: 40px; background: rgba(0, 0, 0, 0.7); border: 2px solid #fff; border-radius: 5px; margin-right: 5px; display: flex; justify-content: center; align-items: center; font-size: 20px;">3</div>
+                                    <div style="width: 40px; height: 40px; background: rgba(0, 0, 0, 0.7); border: 2px solid #fff; border-radius: 5px; display: flex; justify-content: center; align-items: center; font-size: 20px;">4</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>53. Equipment Slots</h3>
+                            <p>Dedicated slots for equipped items such as armor, weapons, and accessories, showing currently worn gear.</p>
+                            <div class="hud-preview">
+                                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; width: 150px;">
+                                    <div style="grid-column: 2; height: 40px; background: rgba(0, 0, 0, 0.7); border: 2px solid #fff; border-radius: 5px; display: flex; justify-content: center; align-items: center; font-size: 20px;">⛑</div>
+                                    <div style="grid-column: 1; grid-row: 2; height: 40px; background: rgba(0, 0, 0, 0.7); border: 2px solid #fff; border-radius: 5px; display: flex; justify-content: center; align-items: center; font-size: 20px;">🛡</div>
+                                    <div style="grid-column: 2; grid-row: 2; height: 40px; background: rgba(0, 0, 0, 0.7); border: 2px solid #fff; border-radius: 5px; display: flex; justify-content: center; align-items: center; font-size: 20px;">👕</div>
+                                    <div style="grid-column: 3; grid-row: 2; height: 40px; background: rgba(0, 0, 0, 0.7); border: 2px solid #fff; border-radius: 5px; display: flex; justify-content: center; align-items: center; font-size: 20px;">🧤</div>
+                                    <div style="grid-column: 1; grid-row: 3; height: 40px; background: rgba(0, 0, 0, 0.7); border: 2px solid #fff; border-radius: 5px; display: flex; justify-content: center; align-items: center; font-size: 20px;">👖</div>
+                                    <div style="grid-column: 2; grid-row: 3; height: 40px; background: rgba(0, 0, 0, 0.7); border: 2px solid #fff; border-radius: 5px; display: flex; justify-content: center; align-items: center; font-size: 20px;">👢</div>
+                                    <div style="grid-column: 3; grid-row: 3; height: 40px; background: rgba(0, 0, 0, 0.7); border: 2px solid #fff; border-radius: 5px; display: flex; justify-content: center; align-items: center; font-size: 20px;">💍</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>54. Character Portrait</h3>
+                            <p>Visual representation of the player's character, often showing appearance, equipment, and status.</p>
+                            <div class="hud-preview">
+                                <div style="width: 80px; height: 80px; background: #333; border: 2px solid #fff; border-radius: 5px; display: flex; justify-content: center; align-items: center; font-size: 40px;">🧗</div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>55. Party Status</h3>
+                            <p>Display showing the health, status, and other information of teammates in multiplayer or party-based games.</p>
+                            <div class="hud-preview">
+                                <div style="display: flex; flex-direction: column; gap: 5px;">
+                                    <div style="display: flex; align-items: center; background: rgba(0, 0, 0, 0.7); padding: 5px; border-radius: 5px;">
+                                        <div style="width: 30px; height: 30px; background: #e74c3c; border-radius: 50%; margin-right: 10px; display: flex; justify-content: center; align-items: center; font-size: 16px;">🧗</div>
+                                        <div style="flex: 1;">
+                                            <div style="font-size: 12px; font-weight: bold;">You</div>
+                                            <div style="width: 100px; height: 8px; background: #333; border-radius: 4px; overflow: hidden;">
+                                                <div style="height: 100%; width: 75%; background: #2ecc71; border-radius: 4px;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div style="display: flex; align-items: center; background: rgba(0, 0, 0, 0.7); padding: 5px; border-radius: 5px;">
+                                        <div style="width: 30px; height: 30px; background: #3498db; border-radius: 50%; margin-right: 10px; display: flex; justify-content: center; align-items: center; font-size: 16px;">🧗‍♀️</div>
+                                        <div style="flex: 1;">
+                                            <div style="font-size: 12px; font-weight: bold;">Alex</div>
+                                            <div style="width: 100px; height: 8px; background: #333; border-radius: 4px; overflow: hidden;">
+                                                <div style="height: 100%; width: 50%; background: #2ecc71; border-radius: 4px;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>56. Pet Status</h3>
+                            <p>Display showing the health, status, and other information of player-controlled pets or companions.</p>
+                            <div class="hud-preview">
+                                <div style="display: flex; align-items: center; background: rgba(0, 0, 0, 0.7); padding: 5px; border-radius: 5px;">
+                                    <div style="width: 30px; height: 30px; background: #f1c40f; border-radius: 50%; margin-right: 10px; display: flex; justify-content: center; align-items: center; font-size: 16px;">🐕</div>
+                                    <div style="flex: 1;">
+                                        <div style="font-size: 12px; font-weight: bold;">Buddy</div>
+                                        <div style="width: 100px; height: 8px; background: #333; border-radius: 4px; overflow: hidden;">
+                                            <div style="height: 100%; width: 90%; background: #2ecc71; border-radius: 4px;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="category">
+                    <h2>Vehicle & Mount HUDs</h2>
+                    <div class="encyclopedia-grid">
+                        <div class="hud-element">
+                            <h3>57. Vehicle Health</h3>
+                            <p>Visual representation of a vehicle's current health or structural integrity, showing damage status.</p>
+                            <div class="hud-preview">
+                                <div class="vehicle-health">
+                                    <div class="vehicle-health-fill"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>58. Speedometer</h3>
+                            <p>Display showing the current speed of a vehicle, often with a gauge or numerical readout.</p>
+                            <div class="hud-preview">
+                                <div style="width: 100px; height: 100px; border-radius: 50%; background: rgba(0, 0, 0, 0.7); border: 2px solid #fff; position: relative; display: flex; justify-content: center; align-items: center;">
+                                    <div style="position: absolute; top: 10px; font-size: 12px;">180</div>
+                                    <div style="position: absolute; right: 10px; font-size: 12px;">90</div>
+                                    <div style="position: absolute; bottom: 10px; font-size: 12px;">0</div>
+                                    <div style="position: absolute; left: 10px; font-size: 12px;">90</div>
+                                    <div style="width: 4px; height: 40px; background: #e74c3c; position: absolute; top: 50%; left: 50%; transform-origin: bottom center; transform: translate(-50%, -100%) rotate(45deg);"></div>
+                                    <div style="font-size: 16px; font-weight: bold; position: absolute; bottom: 25px;">65</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>59. Tachometer</h3>
+                            <p>Display showing the engine RPM (revolutions per minute) of a vehicle, often used to indicate optimal shifting points.</p>
+                            <div class="hud-preview">
+                                <div style="width: 100px; height: 100px; border-radius: 50%; background: rgba(0, 0, 0, 0.7); border: 2px solid #fff; position: relative; display: flex; justify-content: center; align-items: center;">
+                                    <div style="position: absolute; top: 10px; font-size: 12px;">8</div>
+                                    <div style="position: absolute; right: 10px; font-size: 12px;">6</div>
+                                    <div style="position: absolute; bottom: 10px; font-size: 12px;">0</div>
+                                    <div style="position: absolute; left: 10px; font-size: 12px;">2</div>
+                                    <div style="width: 4px; height: 40px; background: #e74c3c; position: absolute; top: 50%; left: 50%; transform-origin: bottom center; transform: translate(-50%, -100%) rotate(120deg);"></div>
+                                    <div style="font-size: 16px; font-weight: bold; position: absolute; bottom: 25px;">4.5k</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>60. Fuel Gauge</h3>
+                            <p>Visual representation of a vehicle's remaining fuel or energy, indicating when refueling is needed.</p>
+                            <div class="hud-preview">
+                                <div style="width: 150px; height: 20px; background: #333; border-radius: 10px; overflow: hidden; position: relative;">
+                                    <div style="height: 100%; width: 65%; background: linear-gradient(to right, #e74c3c, #f39c12); border-radius: 10px;"></div>
+                                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; font-size: 12px;">FUEL</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>61. Vehicle Ammo</h3>
+                            <p>Display showing the ammunition status for vehicle-mounted weapons or turrets.</p>
+                            <div class="hud-preview">
+                                <div style="display: flex; align-items: center;">
+                                    <div style="font-size: 24px; margin-right: 10px;">🚀</div>
+                                    <div style="font-size: 24px;">500 / 1000</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>62. Boost Meter</h3>
+                            <p>Visual representation of available boost or nitro for vehicles, showing when speed boosts can be activated.</p>
+                            <div class="hud-preview">
+                                <div style="width: 150px; height: 20px; background: #333; border-radius: 10px; overflow: hidden; position: relative;">
+                                    <div style="height: 100%; width: 40%; background: linear-gradient(to right, #3498db, #2980b9); border-radius: 10px;"></div>
+                                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; font-size: 12px;">BOOST</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>63. Landing Gear</h3>
+                            <p>Indicator showing the status of landing gear on aircraft, typically displaying whether gear is extended or retracted.</p>
+                            <div class="hud-preview">
+                                <div style="display: flex; align-items: center;">
+                                    <div style="width: 30px; height: 30px; background: #2ecc71; border-radius: 50%; margin-right: 10px; display: flex; justify-content: center; align-items: center; font-size: 16px;">✓</div>
+                                    <div>GEAR DOWN</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>64. System Status</h3>
+                            <p>Display showing the operational status of various vehicle systems, such as engines, weapons, or shields.</p>
+                            <div class="hud-preview">
+                                <div style="background: rgba(0, 0, 0, 0.7); padding: 10px; border-radius: 5px;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                        <span>ENGINE:</span>
+                                        <span style="color: #2ecc71;">NOMINAL</span>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                        <span>SHIELDS:</span>
+                                        <span style="color: #f39c12;">65%</span>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between;">
+                                        <span>WEAPONS:</span>
+                                        <span style="color: #2ecc71;">READY</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>65. Mount Stamina</h3>
+                            <p>Visual representation of a mount's stamina or energy, showing when the mount needs rest or can perform special actions.</p>
+                            <div class="hud-preview">
+                                <div style="width: 150px; height: 20px; background: #333; border-radius: 10px; overflow: hidden; position: relative;">
+                                    <div style="height: 100%; width: 75%; background: linear-gradient(to right, #9b59b6, #8e44ad); border-radius: 10px;"></div>
+                                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; font-size: 12px;">MOUNT STAMINA</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="category">
+                    <h2>Contextual & Interactive</h2>
+                    <div class="encyclopedia-grid">
+                        <div class="hud-element">
+                            <h3>66. Interaction Prompt</h3>
+                            <p>Visual cue indicating when the player can interact with an object or character, often showing the required input.</p>
+                            <div class="hud-preview">
+                                <div class="interaction-prompt">
+                                    Press E to Open
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>67. Loot Indicator</h3>
+                            <p>Visual marker showing the location and type of lootable items or containers in the game world.</p>
+                            <div class="hud-preview">
+                                <div style="position: relative; width: 100px; height: 100px;">
+                                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 30px; height: 30px; background: #f1c40f; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 16px; animation: pulse 1.5s infinite;">💰</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>68. Talk Icon</h3>
+                            <p>Visual indicator showing when a player can initiate dialogue with an NPC (non-player character).</p>
+                            <div class="hud-preview">
+                                <div style="position: relative; width: 100px; height: 100px;">
+                                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 30px; height: 30px; background: #3498db; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 16px; animation: pulse 1.5s infinite;">💬</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>69. Stance Indicator</h3>
+                            <p>Visual display showing the player's current stance or posture, such as standing, crouching, or prone.</p>
+                            <div class="hud-preview">
+                                <div style="padding: 5px 10px; background: rgba(0, 0, 0, 0.7); border-radius: 3px; display: flex; align-items: center;">
+                                    <div style="margin-right: 5px; font-size: 20px;">🧍</div>
+                                    <div>STANDING</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>70. Stealth Meter</h3>
+                            <p>Visual representation of the player's visibility or stealth level, showing how hidden they are from enemies.</p>
+                            <div class="hud-preview">
+                                <div style="width: 150px; height: 20px; background: #333; border-radius: 10px; overflow: hidden; position: relative;">
+                                    <div style="height: 100%; width: 25%; background: linear-gradient(to right, #2ecc71, #27ae60); border-radius: 10px;"></div>
+                                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; font-size: 12px;">STEALTH</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>71. Sound Meter</h3>
+                            <p>Visual representation of the noise level the player is generating, showing how likely they are to be detected by sound.</p>
+                            <div class="hud-preview">
+                                <div style="width: 150px; height: 20px; background: #333; border-radius: 10px; overflow: hidden; position: relative;">
+                                    <div style="height: 100%; width: 40%; background: linear-gradient(to right, #f39c12, #e67e22); border-radius: 10px;"></div>
+                                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; font-size: 12px;">SOUND</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>72. Cover Indicator</h3>
+                            <p>Visual display showing when the player is behind cover and protected from enemy fire.</p>
+                            <div class="hud-preview">
+                                <div style="padding: 5px 10px; background: rgba(0, 0, 0, 0.7); border-radius: 3px; display: flex; align-items: center;">
+                                    <div style="margin-right: 5px; font-size: 20px; color: #2ecc71;">🛡</div>
+                                    <div>IN COVER</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>73. Grappling Hook</h3>
+                            <p>Visual display showing the status and targeting of a grappling hook or similar traversal tool.</p>
+                            <div class="hud-preview">
+                                <div style="width: 60px; height: 60px; position: relative;">
+                                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; border: 2px solid #3498db; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 20px;">🪝</div>
+                                    <div style="position: absolute; top: 0; right: 0; width: 20px; height: 20px; background: #2ecc71; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 12px;">✓</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>74. Climbing Progress</h3>
+                            <p>Visual representation of progress when climbing or traversing vertical surfaces, showing distance or completion.</p>
+                            <div class="hud-preview">
+                                <div style="width: 30px; height: 150px; background: #333; border-radius: 15px; overflow: hidden; position: relative;">
+                                    <div style="position: absolute; bottom: 0; width: 100%; height: 60%; background: linear-gradient(to top, #3498db, #2980b9); border-radius: 15px;"></div>
+                                    <div style="position: absolute; top: 10px; left: 0; width: 100%; text-align: center; font-size: 12px;">60%</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>75. Swimming Depth</h3>
+                            <p>Visual display showing the player's current depth when underwater, indicating how far they are from the surface.</p>
+                            <div class="hud-preview">
+                                <div style="display: flex; align-items: center;">
+                                    <div style="margin-right: 10px; font-size: 24px;">🌊</div>
+                                    <div style="font-size: 24px;">-15m</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>76. QTE Prompt</h3>
+                            <p>Visual cues for Quick Time Events, showing the required button inputs within a time limit.</p>
+                            <div class="hud-preview">
+                                <div style="position: relative; width: 100px; height: 100px;">
+                                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 3px solid #e74c3c; border-radius: 50%;"></div>
+                                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 24px; font-weight: bold;">E</div>
+                                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 3px solid #fff; border-radius: 50%; border-top-color: transparent; animation: spin 2s linear infinite;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>77. Dialogue Choice</h3>
+                            <p>Visual display showing available dialogue options during conversations with NPCs.</p>
+                            <div class="hud-preview">
+                                <div style="background: rgba(0, 0, 0, 0.7); padding: 10px; border-radius: 5px; max-width: 200px;">
+                                    <div style="margin-bottom: 10px; font-style: italic;">"What brings you to these parts?"</div>
+                                    <div style="padding: 5px; background: rgba(255, 255, 255, 0.1); border-radius: 3px; margin-bottom: 5px; cursor: pointer;">1. I'm looking for treasure.</div>
+                                    <div style="padding: 5px; background: rgba(255, 255, 255, 0.1); border-radius: 3px; margin-bottom: 5px; cursor: pointer;">2. Just passing through.</div>
+                                    <div style="padding: 5px; background: rgba(255, 255, 255, 0.1); border-radius: 3px; cursor: pointer;">3. None of your business.</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>78. Crafting Queue</h3>
+                            <p>Visual display showing items currently being crafted and their remaining completion time.</p>
+                            <div class="hud-preview">
+                                <div style="background: rgba(0, 0, 0, 0.7); padding: 10px; border-radius: 5px; max-width: 200px;">
+                                    <div style="font-weight: bold; margin-bottom: 5px;">Crafting Queue:</div>
+                                    <div style="display: flex; align-items: center; margin-bottom: 5px;">
+                                        <div style="width: 30px; height: 30px; background: #333; border-radius: 3px; margin-right: 10px; display: flex; justify-content: center; align-items: center; font-size: 16px;">⚔</div>
+                                        <div style="flex: 1;">
+                                            <div style="font-size: 12px;">Iron Sword</div>
+                                            <div style="width: 100px; height: 5px; background: #333; border-radius: 3px; overflow: hidden;">
+                                                <div style="height: 100%; width: 75%; background: #2ecc71; border-radius: 3px;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div style="display: flex; align-items: center;">
+                                        <div style="width: 30px; height: 30px; background: #333; border-radius: 3px; margin-right: 10px; display: flex; justify-content: center; align-items: center; font-size: 16px;">🛡</div>
+                                        <div style="flex: 1;">
+                                            <div style="font-size: 12px;">Iron Shield</div>
+                                            <div style="width: 100px; height: 5px; background: #333; border-radius: 3px; overflow: hidden;">
+                                                <div style="height: 100%; width: 30%; background: #2ecc71; border-radius: 3px;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="category">
+                    <h2>Game State & System</h2>
+                    <div class="encyclopedia-grid">
+                        <div class="hud-element">
+                            <h3>79. Score Display</h3>
+                            <p>Visual representation of the player's current score or points, showing performance or progress.</p>
+                            <div class="hud-preview">
+                                <div class="score-display">12,450</div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>80. Time Limit</h3>
+                            <p>Visual countdown showing the remaining time to complete an objective or level.</p>
+                            <div class="hud-preview">
+                                <div style="font-size: 36px; color: #e74c3c; font-weight: bold;">02:45</div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>81. Round Indicator</h3>
+                            <p>Display showing the current round or wave in games with sequential challenges or enemies.</p>
+                            <div class="hud-preview">
+                                <div style="font-size: 24px; font-weight: bold;">ROUND 5 / 10</div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>82. K/D Ratio</h3>
+                            <p>Display showing the player's kill-to-death ratio in competitive multiplayer games.</p>
+                            <div class="hud-preview">
+                                <div style="font-size: 24px; font-weight: bold;">K/D: 2.45</div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>83. Team Status</h3>
+                            <p>Overview display showing the status, health, and other information of all team members.</p>
+                            <div class="hud-preview">
+                                <div style="background: rgba(0, 0, 0, 0.7); padding: 10px; border-radius: 5px;">
+                                    <div style="font-weight: bold; margin-bottom: 5px;">Team Alpha</div>
+                                    <div style="display: flex; flex-wrap: wrap; gap: 5px;">
+                                        <div style="width: 40px; height: 40px; background: #2ecc71; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 16px;">🧗</div>
+                                        <div style="width: 40px; height: 40px; background: #2ecc71; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 16px;">🧗‍♀️</div>
+                                        <div style="width: 40px; height: 40px; background: #f39c12; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 16px;">🧗</div>
+                                        <div style="width: 40px; height: 40px; background: #e74c3c; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 16px;">🧗‍♀️</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>84. Ping Indicator</h3>
+                            <p>Display showing the network latency or ping between the player and the game server in online games.</p>
+                            <div class="hud-preview">
+                                <div style="display: flex; align-items: center;">
+                                    <div style="margin-right: 10px; font-size: 24px;">📡</div>
+                                    <div style="font-size: 24px; color: #2ecc71;">42ms</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>85. FPS Counter</h3>
+                            <p>Display showing the current frames per second (FPS) the game is running at, indicating performance.</p>
+                            <div class="hud-preview">
+                                <div style="font-size: 18px; font-family: monospace;">FPS: 60</div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>86. Notification Feed</h3>
+                            <p>Scrolling list of recent game events, achievements, or system messages for the player.</p>
+                            <div class="hud-preview">
+                                <div class="notification-feed">
+                                    <div class="notification-item">Player joined the game</div>
+                                    <div class="notification-item">Achievement unlocked: First Climb</div>
+                                    <div class="notification-item">New quest available: Mountain Peak</div>
+                                    <div class="notification-item">Item found: Climbing Gear</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>87. Warning Icons</h3>
+                            <p>Visual alerts indicating danger, low resources, or other important conditions requiring attention.</p>
+                            <div class="hud-preview">
+                                <div style="display: flex; gap: 10px;">
+                                    <div style="width: 40px; height: 40px; background: #e74c3c; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 20px; animation: pulse 1s infinite;">⚠</div>
+                                    <div style="width: 40px; height: 40px; background: #f39c12; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 20px;">⛽</div>
+                                    <div style="width: 40px; height: 40px; background: #3498db; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 20px;">❄</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>88. Pause Indicator</h3>
+                            <p>Visual cue showing that the game is currently paused, often with a menu or overlay.</p>
+                            <div class="hud-preview">
+                                <div style="font-size: 36px; font-weight: bold;">PAUSED</div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>89. Saving Icon</h3>
+                            <p>Visual indicator showing that the game is currently saving progress, often with an animation.</p>
+                            <div class="hud-preview">
+                                <div style="display: flex; align-items: center;">
+                                    <div style="width: 30px; height: 30px; margin-right: 10px; position: relative;">
+                                        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 3px solid #2ecc71; border-radius: 5px; border-top-color: transparent; animation: spin 1s linear infinite;"></div>
+                                    </div>
+                                    <div>Saving...</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>90. Achievement Popup</h3>
+                            <p>Temporary notification that appears when the player unlocks an achievement or trophy.</p>
+                            <div class="hud-preview">
+                                <div style="background: linear-gradient(to right, #f1c40f, #f39c12); padding: 10px; border-radius: 5px; display: flex; align-items: center;">
+                                    <div style="width: 40px; height: 40px; background: rgba(0, 0, 0, 0.3); border-radius: 50%; margin-right: 10px; display: flex; justify-content: center; align-items: center; font-size: 20px;">🏆</div>
+                                    <div>
+                                        <div style="font-weight: bold;">Achievement Unlocked!</div>
+                                        <div>Mountain Climber</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>91. Level Up Notification</h3>
+                            <p>Visual and audio notification that appears when the player gains a level or ranks up.</p>
+                            <div class="hud-preview">
+                                <div style="background: linear-gradient(to right, #2ecc71, #27ae60); padding: 10px; border-radius: 5px; display: flex; align-items: center;">
+                                    <div style="width: 40px; height: 40px; background: rgba(0, 0, 0, 0.3); border-radius: 50%; margin-right: 10px; display: flex; justify-content: center; align-items: center; font-size: 20px;">⬆</div>
+                                    <div>
+                                        <div style="font-weight: bold;">Level Up!</div>
+                                        <div>You are now level 13</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>92. Voice Chat Indicator</h3>
+                            <p>Visual display showing who is currently speaking in voice chat, often with a speaker icon or sound waves.</p>
+                            <div class="hud-preview">
+                                <div style="display: flex; align-items: center;">
+                                    <div style="width: 30px; height: 30px; background: #3498db; border-radius: 50%; margin-right: 10px; display: flex; justify-content: center; align-items: center; font-size: 16px;">🎤</div>
+                                    <div>Alex is speaking</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="category">
+                    <h2>Modern & Advanced</h2>
+                    <div class="encyclopedia-grid">
+                        <div class="hud-element">
+                            <h3>93. Diegetic UI</h3>
+                            <p>User interface elements that exist within the game world itself, displayed on in-game objects rather than as overlays.</p>
+                            <div class="hud-preview">
+                                <div class="diegetic-ui">
+                                    <div style="position: absolute; top: 10px; left: 10px; color: #0f0; font-family: monospace; font-size: 12px;">
+                                        <div>POWER: 75%</div>
+                                        <div>SHIELD: ONLINE</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>94. Dynamic HUD</h3>
+                            <p>User interface elements that change based on context, player status, or game state, showing only relevant information.</p>
+                            <div class="hud-preview">
+                                <div class="dynamic-hud">
+                                    <div class="dynamic-hud-element"></div>
+                                    <div style="position: absolute; top: 10px; left: 10px; font-size: 12px;">Health: 75%</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>95. Objective Pathing</h3>
+                            <p>Visual guidance system showing a highlighted path or route to the current objective.</p>
+                            <div class="hud-preview">
+                                <div style="width: 150px; height: 150px; background: rgba(0, 0, 0, 0.7); border: 2px solid #fff; border-radius: 5px; position: relative;">
+                                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden;">
+                                        <svg width="100%" height="100%">
+                                            <path d="M20,130 Q50,100 80,70 T130,20" stroke="#f1c40f" stroke-width="3" fill="none" />
+                                        </svg>
+                                    </div>
+                                    <div style="position: absolute; top: 130px; left: 20px; width: 10px; height: 10px; background: #e74c3c; border-radius: 50%;"></div>
+                                    <div style="position: absolute; top: 20px; left: 130px; width: 10px; height: 10px; background: #f1c40f; border-radius: 50%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>96. Resource Indicator</h3>
+                            <p>Visual display showing the availability and location of important resources or collectibles in the game world.</p>
+                            <div class="hud-preview">
+                                <div style="display: flex; gap: 10px;">
+                                    <div style="display: flex; flex-direction: column; align-items: center;">
+                                        <div style="width: 30px; height: 30px; background: #3498db; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 16px;">💧</div>
+                                        <div style="font-size: 12px;">Water</div>
+                                    </div>
+                                    <div style="display: flex; flex-direction: column; align-items: center;">
+                                        <div style="width: 30px; height: 30px; background: #e67e22; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 16px;">🍎</div>
+                                        <div style="font-size: 12px;">Food</div>
+                                    </div>
+                                    <div style="display: flex; flex-direction: column; align-items: center;">
+                                        <div style="width: 30px; height: 30px; background: #95a5a6; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 16px;">⛏</div>
+                                        <div style="font-size: 12px;">Ore</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>97. Interaction Clues</h3>
+                            <p>Subtle visual hints or highlights indicating interactive objects in the environment without explicit prompts.</p>
+                            <div class="hud-preview">
+                                <div style="width: 60px; height: 60px; background: #333; border-radius: 5px; position: relative;">
+                                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 2px solid rgba(241, 196, 15, 0.7); border-radius: 5px; animation: pulse 2s infinite;"></div>
+                                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 24px;">🚪</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>98. Accessibility Options</h3>
+                            <p>Settings and UI elements designed to make the game more accessible to players with different needs.</p>
+                            <div class="hud-preview">
+                                <div class="accessibility-options">
+                                    <div class="accessibility-option">
+                                        <input type="checkbox" id="subtitles" checked>
+                                        <label for="subtitles">Subtitles</label>
+                                    </div>
+                                    <div class="accessibility-option">
+                                        <input type="checkbox" id="highContrast">
+                                        <label for="highContrast">High Contrast</label>
+                                    </div>
+                                    <div class="accessibility-option">
+                                        <input type="checkbox" id="colorblind">
+                                        <label for="colorblind">Colorblind Mode</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>99. Customizable HUD</h3>
+                            <p>User interface elements that can be moved, resized, or toggled according to player preference.</p>
+                            <div class="hud-preview">
+                                <div class="customizable-hud">
+                                    <div class="hud-element-item" style="top: 10px; left: 10px;">Health</div>
+                                    <div class="hud-element-item" style="top: 10px; right: 10px;">Ammo</div>
+                                    <div class="hud-element-item" style="bottom: 10px; left: 10px;">Map</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-element">
+                            <h3>100. HUD Opacity Control</h3>
+                            <p>Settings allowing players to adjust the transparency or opacity of HUD elements for better visibility or immersion.</p>
+                            <div class="hud-preview">
+                                <div class="hud-opacity-control">
+                                    <div>HUD Opacity</div>
+                                    <input type="range" class="opacity-slider" min="0" max="100" value="70">
+                                    <div class="opacity-preview" style="opacity: 0.7;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sound-controls">
+        <button class="sound-btn" id="musicToggle">🎵</button>
+        <button class="sound-btn" id="sfxToggle">🔊</button>
+        <button class="sound-btn" id="voiceToggle">🗣️</button>
+    </div>
+
+    <div class="modal" id="gameModal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Game Message</h2>
+            <p id="modalMessage">Message content goes here.</p>
+            <button class="close-modal" id="closeModal">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let gameState = {
+            currentLevel: 1,
+            score: 0,
+            lives: 3,
+            time: 0,
+            isPlaying: false,
+            isPaused: false,
+            soundEnabled: true,
+            musicEnabled: true,
+            voiceEnabled: true,
+            completedLevels: []
+        };
+        
+        let player = {
+            x: 50,
+            y: canvas.height - 100,
+            width: 30,
+            height: 50,
+            velocityY: 0,
+            isJumping: false,
+            isClimbing: false,
+            speed: 5,
+            jumpPower: 15,
+            color: '#e74c3c'
+        };
+        
+        let platforms = [];
+        let obstacles = [];
+        let collectibles = [];
+        let goal = {};
+        let levelTimer = null;
+        let gameTimer = null;
+        
+        // Audio context for sound effects
+        let audioContext = null;
+        
+        // Initialize audio context
+        function initAudio() {
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            } catch (e) {
+                console.error('Audio context not supported');
+            }
+        }
+        
+        // Play sound effect
+        function playSound(frequency, duration, type = 'sine') {
+            if (!gameState.soundEnabled || !audioContext) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.type = type;
+            oscillator.frequency.value = frequency;
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+        
+        // Play jump sound
+        function playJumpSound() {
+            playSound(440, 0.2);
+        }
+        
+        // Play collect sound
+        function playCollectSound() {
+            playSound(880, 0.3);
+        }
+        
+        // Play hit sound
+        function playHitSound() {
+            playSound(220, 0.5, 'sawtooth');
+        }
+        
+        // Play level complete sound
+        function playLevelCompleteSound() {
+            playSound(523, 0.2);
+            setTimeout(() => playSound(659, 0.2), 200);
+            setTimeout(() => playSound(784, 0.4), 400);
+        }
+        
+        // Play game over sound
+        function playGameOverSound() {
+            playSound(330, 0.5);
+            setTimeout(() => playSound(294, 0.5), 500);
+            setTimeout(() => playSound(262, 0.8), 1000);
+        }
+        
+        // Text-to-speech function
+        function speak(text) {
+            if (!gameState.voiceEnabled || !('speechSynthesis' in window)) return;
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 1.2;
+            utterance.pitch = 1;
+            utterance.volume = 0.8;
+            speechSynthesis.speak(utterance);
+        }
+        
+        // Initialize level
+        function initLevel(level) {
+            // Reset player position
+            player.x = 50;
+            player.y = canvas.height - 100;
+            player.velocityY = 0;
+            player.isJumping = false;
+            player.isClimbing = false;
+            
+            // Clear arrays
+            platforms = [];
+            obstacles = [];
+            collectibles = [];
+            
+            // Create level based on level number
+            switch(level) {
+                case 1:
+                    // Level 1: Simple climbing
+                    platforms.push(
+                        { x: 0, y: canvas.height - 50, width: canvas.width, height: 50 },
+                        { x: 200, y: canvas.height - 150, width: 150, height: 20 },
+                        { x: 450, y: canvas.height - 250, width: 150, height: 20 },
+                        { x: 300, y: canvas.height - 350, width: 200, height: 20 }
+                    );
+                    
+                    obstacles.push(
+                        { x: 250, y: canvas.height - 170, width: 20, height: 20, type: 'spike' }
+                    );
+                    
+                    collectibles.push(
+                        { x: 275, y: canvas.height - 180, width: 15, height: 15, type: 'coin' },
+                        { x: 525, y: canvas.height - 280, width: 15, height: 15, type: 'coin' }
+                    );
+                    
+                    goal = { x: 350, y: canvas.height - 400, width: 50, height: 50 };
+                    break;
+                    
+                case 2:
+                    // Level 2: Moving platforms
+                    platforms.push(
+                        { x: 0, y: canvas.height - 50, width: canvas.width, height: 50 },
+                        { x: 150, y: canvas.height - 150, width: 100, height: 20, moving: true, moveRange: 100, moveSpeed: 2, direction: 1 },
+                        { x: 400, y: canvas.height - 250, width: 100, height: 20, moving: true, moveRange: 150, moveSpeed: 1.5, direction: -1 },
+                        { x: 300, y: canvas.height - 350, width: 200, height: 20 }
+                    );
+                    
+                    obstacles.push(
+                        { x: 300, y: canvas.height - 170, width: 20, height: 20, type: 'spike' },
+                        { x: 500, y: canvas.height - 270, width: 20, height: 20, type: 'spike' }
+                    );
+                    
+                    collectibles.push(
+                        { x: 200, y: canvas.height - 180, width: 15, height: 15, type: 'coin' },
+                        { x: 450, y: canvas.height - 280, width: 15, height: 15, type: 'coin' },
+                        { x: 350, y: canvas.height - 380, width: 15, height: 15, type: 'coin' }
+                    );
+                    
+                    goal = { x: 350, y: canvas.height - 400, width: 50, height: 50 };
+                    break;
+                    
+                case 3:
+                    // Level 3: Vertical climbing
+                    platforms.push(
+                        { x: 0, y: canvas.height - 50, width: canvas.width, height: 50 },
+                        { x: 100, y: canvas.height - 150, width: 100, height: 20 },
+                        { x: 300, y: canvas.height - 250, width: 100, height: 20 },
+                        { x: 150, y: canvas.height - 350, width: 100, height: 20 },
+                        { x: 350, y: canvas.height - 450, width: 100, height: 20 },
+                        { x: 200, y: canvas.height - 550, width: 200, height: 20 }
+                    );
+                    
+                    obstacles.push(
+                        { x: 150, y: canvas.height - 170, width: 20, height: 20, type: 'spike' },
+                        { x: 350, y: canvas.height - 270, width: 20, height: 20, type: 'spike' },
+                        { x: 200, y: canvas.height - 370, width: 20, height: 20, type: 'spike' },
+                        { x: 400, y: canvas.height - 470, width: 20, height: 20, type: 'spike' }
+                    );
+                    
+                    collectibles.push(
+                        { x: 150, y: canvas.height - 180, width: 15, height: 15, type: 'coin' },
+                        { x: 350, y: canvas.height - 280, width: 15, height: 15, type: 'coin' },
+                        { x: 200, y: canvas.height - 380, width: 15, height: 15, type: 'coin' },
+                        { x: 400, y: canvas.height - 480, width: 15, height: 15, type: 'coin' },
+                        { x: 250, y: canvas.height - 580, width: 15, height: 15, type: 'coin' }
+                    );
+                    
+                    goal = { x: 250, y: canvas.height - 600, width: 50, height: 50 };
+                    break;
+                    
+                default:
+                    // Generate random levels for levels 4-100
+                    generateRandomLevel(level);
+                    break;
+            }
+            
+            // Reset timer
+            gameState.time = 0;
+            updateUI();
+        }
+        
+        // Generate random level
+        function generateRandomLevel(level) {
+            // Base platform
+            platforms.push({ x: 0, y: canvas.height - 50, width: canvas.width, height: 50 });
+            
+            // Generate platforms based on level
+            const platformCount = 3 + Math.floor(level / 5);
+            const lastPlatformY = canvas.height - 150;
+            
+            for (let i = 0; i < platformCount; i++) {
+                const width = 80 + Math.random() * 120;
+                const x = Math.random() * (canvas.width - width);
+                const y = lastPlatformY - (i * 100) - Math.random() * 50;
+                
+                const platform = { x, y, width, height: 20 };
+                
+                // Add moving platforms for higher levels
+                if (level > 5 && Math.random() > 0.7) {
+                    platform.moving = true;
+                    platform.moveRange = 50 + Math.random() * 100;
+                    platform.moveSpeed = 1 + Math.random() * 2;
+                    platform.direction = Math.random() > 0.5 ? 1 : -1;
+                    platform.startX = x;
+                }
+                
+                platforms.push(platform);
+                
+                // Add obstacles
+                if (Math.random() > 0.5) {
+                    obstacles.push({
+                        x: x + width / 2 - 10,
+                        y: y - 20,
+                        width: 20,
+                        height: 20,
+                        type: 'spike'
+                    });
+                }
+                
+                // Add collectibles
+                if (Math.random() > 0.3) {
+                    collectibles.push({
+                        x: x + width / 2 - 7.5,
+                        y: y - 30,
+                        width: 15,
+                        height: 15,
+                        type: 'coin'
+                    });
+                }
+            }
+            
+            // Set goal at the top
+            goal = {
+                x: canvas.width / 2 - 25,
+                y: 50,
+                width: 50,
+                height: 50
+            };
+        }
+        
+        // Draw player
+        function drawPlayer() {
+            ctx.fillStyle = player.color;
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+            
+            // Draw eyes
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(player.x + 5, player.y + 10, 5, 5);
+            ctx.fillRect(player.x + 20, player.y + 10, 5, 5);
+            
+            // Draw pupils
+            ctx.fillStyle = '#000';
+            ctx.fillRect(player.x + 7, player.y + 12, 2, 2);
+            ctx.fillRect(player.x + 22, player.y + 12, 2, 2);
+        }
+        
+        // Draw platforms
+        function drawPlatforms() {
+            ctx.fillStyle = '#8B4513';
+            
+            platforms.forEach(platform => {
+                ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
+                
+                // Draw some texture
+                ctx.fillStyle = '#A0522D';
+                for (let i = 0; i < platform.width; i += 20) {
+                    ctx.fillRect(platform.x + i, platform.y, 2, platform.height);
+                }
+                ctx.fillStyle = '#8B4513';
+            });
+        }
+        
+        // Draw obstacles
+        function drawObstacles() {
+            obstacles.forEach(obstacle => {
+                if (obstacle.type === 'spike') {
+                    ctx.fillStyle = '#e74c3c';
+                    ctx.beginPath();
+                    ctx.moveTo(obstacle.x, obstacle.y + obstacle.height);
+                    ctx.lineTo(obstacle.x + obstacle.width / 2, obstacle.y);
+                    ctx.lineTo(obstacle.x + obstacle.width, obstacle.y + obstacle.height);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            });
+        }
+        
+        // Draw collectibles
+        function drawCollectibles() {
+            collectibles.forEach(collectible => {
+                if (collectible.type === 'coin') {
+                    ctx.fillStyle = '#f1c40f';
+                    ctx.beginPath();
+                    ctx.arc(
+                        collectible.x + collectible.width / 2,
+                        collectible.y + collectible.height / 2,
+                        collectible.width / 2,
+                        0,
+                        Math.PI * 2
+                    );
+                    ctx.fill();
+                    
+                    // Draw coin symbol
+                    ctx.fillStyle = '#f39c12';
+                    ctx.font = '10px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(
+                        '$',
+                        collectible.x + collectible.width / 2,
+                        collectible.y + collectible.height / 2
+                    );
+                }
+            });
+        }
+        
+        // Draw goal
+        function drawGoal() {
+            ctx.fillStyle = '#2ecc71';
+            ctx.fillRect(goal.x, goal.y, goal.width, goal.height);
+            
+            // Draw flag
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(goal.x + goal.width - 5, goal.y, 5, goal.height);
+            
+            ctx.fillStyle = '#e74c3c';
+            ctx.beginPath();
+            ctx.moveTo(goal.x + goal.width - 5, goal.y);
+            ctx.lineTo(goal.x + goal.width + 20, goal.y + 10);
+            ctx.lineTo(goal.x + goal.width - 5, goal.y + 20);
+            ctx.closePath();
+            ctx.fill();
+        }
+        
+        // Draw background
+        function drawBackground() {
+            // Sky gradient
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#87CEEB');
+            gradient.addColorStop(1, '#1E90FF');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw clouds
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            drawCloud(100, 50, 40);
+            drawCloud(300, 80, 50);
+            drawCloud(500, 40, 30);
+            drawCloud(700, 70, 45);
+        }
+        
+        // Draw cloud
+        function drawCloud(x, y, size) {
+            ctx.beginPath();
+            ctx.arc(x, y, size * 0.6, 0, Math.PI * 2);
+            ctx.arc(x + size * 0.6, y, size * 0.8, 0, Math.PI * 2);
+            ctx.arc(x + size * 1.2, y, size * 0.6, 0, Math.PI * 2);
+            ctx.arc(x + size * 0.3, y - size * 0.4, size * 0.5, 0, Math.PI * 2);
+            ctx.arc(x + size * 0.9, y - size * 0.4, size * 0.5, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
+        // Update player position
+        function updatePlayer() {
+            // Apply gravity
+            if (!player.isClimbing) {
+                player.velocityY += 0.8;
+            }
+            
+            // Update position
+            player.y += player.velocityY;
+            
+            // Check platform collisions
+            let onPlatform = false;
+            
+            platforms.forEach(platform => {
+                // Update moving platforms
+                if (platform.moving) {
+                    platform.x += platform.moveSpeed * platform.direction;
+                    
+                    if (platform.x <= platform.startX || platform.x >= platform.startX + platform.moveRange) {
+                        platform.direction *= -1;
+                    }
+                }
+                
+                // Check collision
+                if (
+                    player.x < platform.x + platform.width &&
+                    player.x + player.width > platform.x &&
+                    player.y + player.height > platform.y &&
+                    player.y + player.height < platform.y + platform.height &&
+                    player.velocityY >= 0
+                ) {
+                    player.y = platform.y - player.height;
+                    player.velocityY = 0;
+                    player.isJumping = false;
+                    onPlatform = true;
+                    
+                    // Move player with platform
+                    if (platform.moving) {
+                        player.x += platform.moveSpeed * platform.direction;
+                    }
+                }
+            });
+            
+            // Check obstacle collisions
+            obstacles.forEach(obstacle => {
+                if (
+                    player.x < obstacle.x + obstacle.width &&
+                    player.x + player.width > obstacle.x &&
+                    player.y < obstacle.y + obstacle.height &&
+                    player.y + player.height > obstacle.y
+                ) {
+                    // Player hit an obstacle
+                    playHitSound();
+                    gameState.lives--;
+                    
+                    if (gameState.lives <= 0) {
+                        gameOver();
+                    } else {
+                        // Reset player position
+                        player.x = 50;
+                        player.y = canvas.height - 100;
+                        player.velocityY = 0;
+                        speak('Ouch! Be careful with those spikes!');
+                        updateUI();
+                    }
+                }
+            });
+            
+            // Check collectible collisions
+            collectibles = collectibles.filter(collectible => {
+                if (
+                    player.x < collectible.x + collectible.width &&
+                    player.x + player.width > collectible.x &&
+                    player.y < collectible.y + collectible.height &&
+                    player.y + player.height > collectible.y
+                ) {
+                    // Player collected an item
+                    playCollectSound();
+                    gameState.score += 10;
+                    updateUI();
+                    return false; // Remove collectible
+                }
+                return true;
+            });
+            
+            // Check goal collision
+            if (
+                player.x < goal.x + goal.width &&
+                player.x + player.width > goal.x &&
+                player.y < goal.y + goal.height &&
+                player.y + player.height > goal.y
+            ) {
+                // Player reached the goal
+                levelComplete();
+            }
+            
+            // Check if player fell off the screen
+            if (player.y > canvas.height) {
+                gameState.lives--;
+                
+                if (gameState.lives <= 0) {
+                    gameOver();
+                } else {
+                    // Reset player position
+                    player.x = 50;
+                    player.y = canvas.height - 100;
+                    player.velocityY = 0;
+                    speak('Watch your step!');
+                    updateUI();
+                }
+            }
+            
+            // Keep player within screen bounds
+            if (player.x < 0) player.x = 0;
+            if (player.x + player.width > canvas.width) player.x = canvas.width - player.width;
+        }
+        
+        // Handle keyboard input
+        const keys = {};
+        
+        document.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+            
+            if (gameState.isPlaying && !gameState.isPaused) {
+                // Jump
+                if ((e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') && !player.isJumping) {
+                    player.velocityY = -player.jumpPower;
+                    player.isJumping = true;
+                    playJumpSound();
+                }
+            }
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+        });
+        
+        // Game loop
+        function gameLoop() {
+            if (!gameState.isPlaying || gameState.isPaused) return;
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw everything
+            drawBackground();
+            drawPlatforms();
+            drawObstacles();
+            drawCollectibles();
+            drawGoal();
+            drawPlayer();
+            
+            // Handle input
+            if (keys['ArrowLeft'] || keys['a']) {
+                player.x -= player.speed;
+            }
+            if (keys['ArrowRight'] || keys['d']) {
+                player.x += player.speed;
+            }
+            
+            // Update game state
+            updatePlayer();
+            
+            // Continue game loop
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Start game
+        function startGame() {
+            if (gameState.isPlaying) return;
+            
+            initAudio();
+            gameState.isPlaying = true;
+            gameState.isPaused = false;
+            gameState.lives = 3;
+            gameState.score = 0;
+            
+            initLevel(gameState.currentLevel);
+            
+            // Start timers
+            levelTimer = setInterval(() => {
+                if (!gameState.isPaused) {
+                    gameState.time++;
+                    updateUI();
+                }
+            }, 1000);
+            
+            // Start game loop
+            gameLoop();
+            
+            // Update UI
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('pauseBtn').disabled = false;
+            
+            speak(`Level ${gameState.currentLevel} started. Climb to the top!`);
+        }
+        
+        // Pause game
+        function pauseGame() {
+            if (!gameState.isPlaying) return;
+            
+            gameState.isPaused = !gameState.isPaused;
+            document.getElementById('pauseBtn').textContent = gameState.isPaused ? 'Resume' : 'Pause';
+            
+            if (gameState.isPaused) {
+                speak('Game paused');
+            } else {
+                speak('Game resumed');
+                gameLoop();
+            }
+        }
+        
+        // Reset level
+        function resetLevel() {
+            if (!gameState.isPlaying) return;
+            
+            initLevel(gameState.currentLevel);
+            speak('Level reset');
+        }
+        
+        // Level complete
+        function levelComplete() {
+            playLevelCompleteSound();
+            
+            // Mark level as completed
+            if (!gameState.completedLevels.includes(gameState.currentLevel)) {
+                gameState.completedLevels.push(gameState.currentLevel);
+                updateLevelButtons();
+            }
+            
+            // Calculate score bonus based on time
+            const timeBonus = Math.max(0, 300 - gameState.time) * 2;
+            gameState.score += 100 + timeBonus;
+            
+            // Show modal
+            showModal(
+                'Level Complete!',
+                `Congratulations! You completed level ${gameState.currentLevel} in ${gameState.time} seconds. Time bonus: ${timeBonus} points.`
+            );
+            
+            speak(`Level ${gameState.currentLevel} complete! Great job!`);
+            
+            // Stop game
+            gameState.isPlaying = false;
+            clearInterval(levelTimer);
+            
+            // Update UI
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('pauseBtn').disabled = true;
+            document.getElementById('pauseBtn').textContent = 'Pause';
+            updateUI();
+        }
+        
+        // Game over
+        function gameOver() {
+            playGameOverSound();
+            
+            // Show modal
+            showModal(
+                'Game Over',
+                `You ran out of lives! Final score: ${gameState.score}. Try again?`
+            );
+            
+            speak('Game over. Better luck next time!');
+            
+            // Stop game
+            gameState.isPlaying = false;
+            clearInterval(levelTimer);
+            
+            // Update UI
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('pauseBtn').disabled = true;
+            document.getElementById('pauseBtn').textContent = 'Pause';
+        }
+        
+        // Show modal
+        function showModal(title, message) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+            document.getElementById('gameModal').style.display = 'flex';
+        }
+        
+        // Close modal
+        function closeModal() {
+            document.getElementById('gameModal').style.display = 'none';
+        }
+        
+        // Update UI
+        function updateUI() {
+            document.getElementById('currentLevel').textContent = gameState.currentLevel;
+            document.getElementById('score').textContent = gameState.score;
+            document.getElementById('lives').textContent = gameState.lives;
+            document.getElementById('timer').textContent = gameState.time;
+        }
+        
+        // Create level buttons
+        function createLevelButtons() {
+            const levelSelector = document.getElementById('levelSelector');
+            levelSelector.innerHTML = '';
+            
+            for (let i = 1; i <= 100; i++) {
+                const button = document.createElement('button');
+                button.className = 'level-btn';
+                button.textContent = i;
+                
+                if (i === gameState.currentLevel) {
+                    button.classList.add('current');
+                }
+                
+                if (gameState.completedLevels.includes(i)) {
+                    button.classList.add('completed');
+                }
+                
+                button.addEventListener('click', () => {
+                    if (!gameState.isPlaying) {
+                        gameState.currentLevel = i;
+                        updateLevelButtons();
+                        initLevel(gameState.currentLevel);
+                        
+                        // Draw initial state
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        drawBackground();
+                        drawPlatforms();
+                        drawObstacles();
+                        drawCollectibles();
+                        drawGoal();
+                        drawPlayer();
+                    }
+                });
+                
+                levelSelector.appendChild(button);
+            }
+        }
+        
+        // Update level buttons
+        function updateLevelButtons() {
+            const buttons = document.querySelectorAll('.level-btn');
+            
+            buttons.forEach((button, index) => {
+                button.classList.remove('current', 'completed');
+                
+                if (index + 1 === gameState.currentLevel) {
+                    button.classList.add('current');
+                }
+                
+                if (gameState.completedLevels.includes(index + 1)) {
+                    button.classList.add('completed');
+                }
+            });
+        }
+        
+        // Toggle sound
+        function toggleSound() {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            document.getElementById('soundToggleBtn').textContent = `Sound: ${gameState.soundEnabled ? 'ON' : 'OFF'}`;
+        }
+        
+        // Toggle music
+        function toggleMusic() {
+            gameState.musicEnabled = !gameState.musicEnabled;
+            document.getElementById('musicToggle').style.opacity = gameState.musicEnabled ? '1' : '0.5';
+        }
+        
+        // Toggle voice
+        function toggleVoice() {
+            gameState.voiceEnabled = !gameState.voiceEnabled;
+            document.getElementById('voiceToggle').style.opacity = gameState.voiceEnabled ? '1' : '0.5';
+        }
+        
+        // Tab switching
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.dataset.tab === tabName) {
+                    tab.classList.add('active');
+                }
+            });
+            
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+                if (content.id === tabName) {
+                    content.classList.add('active');
+                }
+            });
+        }
+        
+        // Initialize event listeners
+        document.getElementById('startBtn').addEventListener('click', startGame);
+        document.getElementById('pauseBtn').addEventListener('click', pauseGame);
+        document.getElementById('resetBtn').addEventListener('click', resetLevel);
+        document.getElementById('soundToggleBtn').addEventListener('click', toggleSound);
+        document.getElementById('musicToggle').addEventListener('click', toggleMusic);
+        document.getElementById('voiceToggle').addEventListener('click', toggleVoice);
+        document.getElementById('closeModal').addEventListener('click', closeModal);
+        
+        // Tab event listeners
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                switchTab(tab.dataset.tab);
+            });
+        });
+        
+        // Initialize game
+        function init() {
+            createLevelButtons();
+            initLevel(gameState.currentLevel);
+            
+            // Draw initial state
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawBackground();
+            drawPlatforms();
+            drawObstacles();
+            drawCollectibles();
+            drawGoal();
+            drawPlayer();
+            
+            updateUI();
+        }
+        
+        // Add CSS animation keyframes
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes pulse {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.1); }
+                100% { transform: scale(1); }
+            }
+            
+            @keyframes spin {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Initialize when page loads
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
